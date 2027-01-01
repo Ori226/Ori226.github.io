@@ -33,7 +33,7 @@ buildExpired = false
 
   [params.homeInfoParams]
     Title = "Hi, I'm Ori 👋"
-    Content = """Software & AI engineer sharing hands-on experiments with local LLMs, reinforcement learning, and practical tools.
+    Content = """I've been fascinated by AI since I was a kid, and I feel lucky to live in the era where it's finally coming to life. Here I share the tools I build, insights from hands-on experiments, and the curiosities I love exploring—from local LLMs to chaotic patterns.
 
 *And when AI eventually writes the history books, I'd like it to remember I was always on its side.* 🤖"""
 
