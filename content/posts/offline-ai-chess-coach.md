@@ -167,13 +167,20 @@ Once we could actually measure factual errors, the path forward became crystal c
 | :--- | :--- | :---: | :---: | :---: |
 | **Baseline SFT (`Qwen3.5-2B`)** | Trained on Stockfish summaries (no live board tools) | `2.31` | `3.59` | `51.0%` (`25/49`) |
 | **Bolting Tools On at Inference** | Injected `board_tools.py` only at test time (no retraining) | `2.36` | `3.43` | `46.9%` (`23/49`) |
-| **Tool-Trained (`v1`)** | Trained `Qwen3.5-2B` **directly with `board_tools.py` in the prompt** | `2.30` | `3.80` | **`30.6%` (`15/49`)** |
-| **Richer Tools + More Data (`v2`)** | Expanded dataset + explicit move-by-move breakdown (`max_len=896`) | **`1.86`** | **`3.98`** | `46.0%` (`23/50`) |
+| **Tool-Trained (`v1`)** | Trained `Qwen3.5-2B` **directly with `board_tools.py` in the prompt** | `2.30` | `3.80` | `30.6%` (`15/49`) |
+| **Richer Tools (`v2`)** | Expanded dataset + multi-move breakdown (`max_len=896`) | `1.86` | `3.98` | `46.0%` (`23/50`) |
+| **Cleaned SFT (`v4`, Set A)** | Cleaner tool-grounded training set (`526` examples) | `1.76` | `4.24` | `28.0%` (`14/50`) |
+| **GRPO (`v3`, Set A)** | Added `$0`-cost deterministic `python-chess` RL (`chess_reward.py`) | `1.88` | `4.28` | **`18.0%` (`9/50`)** |
+| **Larger Dataset SFT (`v6`, Set B)** | Combined personal + `1,059` public Lichess games (`2,375` examples) | **`1.66`** | **`4.38`** | `20.0%` (`10/50`) |
+| **KL-Regularized GRPO (`v8`, Set B)** | Refined `v6` with KL-anchored GRPO (`beta=0.08`, `100` steps) | `1.67` | `4.36` | **`16.0%` (`8/50`)** |
 
-Two huge lessons jumped straight out of this table:
+![Paired SFT to GRPO Factual Error Rates](/images/grpo-results.png)
+
+Three big lessons jumped straight out of this progression:
 
 1. **You can't just bolt tools onto a small model at inference time.** When we pasted `board_tools.py` output into the prompt without training on it, errors barely budged (`51.0%` → `46.9%`). Only when we **trained the 2B model directly with the tool output** did it learn to read and trust the facts — cutting factual errors from **`51.0%` down to `30.6%`**.
-2. **More fluent (`v2`, `3.98/5`) isn't automatically fewer factual errors.** When `v2` tried to narrate 3–4 moves deep into Stockfish lines, the 2B model occasionally tangled up who captured what on moves 3 and 4.
+2. **Scaling clean data (`v6`) + verifiable RL (`GRPO`) beats SFT alone.** Adding `1,059` diverse public Lichess games dropped SFT errors to **`20.0%`**, and adding `$0`-API-cost **GRPO** (scoring generated explanations deterministically with `python-chess` for illegal moves, wrong piece names, and false attack/defense claims) pushed errors down to **`16.0%` (`8/50`)** while keeping coaching quality at **`4.36 / 5`**.
+3. **Methodological honesty matters:** Validation Set A (`n=50`) and Set B (`n=50`) use different positions, and `n=50` is still a small sample (not statistically significant at `p < 0.05` on its own). We also hit dead ends along the way—like a 126-pair DPO run that collapsed to `98%` factual errors. All raw evaluation files and failed runs are documented in [`EXPERIMENTS.md`](https://github.com/Ori226/chess-coach-distill/blob/master/EXPERIMENTS.md).
 
 ---
 
@@ -245,17 +252,9 @@ Once training finishes, restart `chess-coach-serve` in the same directory and it
 ## Where We Are Now (And What Might Come Next)
 
 Right now, the project runs end-to-end on my machine and over my local network on my phone:
-* **Thousands of** PGN games downloaded → **hundreds of** opening blunder puzzles extracted with Stockfish 19.
+* **Thousands of** PGN games downloaded → **hundreds of** opening blunder puzzles extracted with Stockfish 19 (plus `1,059` public Lichess training examples).
 * **An offline local server** (`serve_trainer.py`) running `Qwen3.5-2B` + our fine-tuned LoRA adapter + `board_tools.py` directly on GPU, with one-tap coaching questions in the browser.
-* Initial tool-grounded baseline: **`30.6%`** factual errors (down from **`51.0%`**), and **`3.98 / 5.0`** coaching score on `v2`.
-
-### Update: More Training Data + Verifiable RL (`51.0% → 16.0%`)
-
-After that first milestone, two targeted upgrades cut the factual error rate in half again:
-1. **Larger, cleaner dataset (`2,375` examples):** Combining my own games with `1,059` public CC0 Lichess games brought SFT factual errors down to **`20.0%`** (`10/50`, `4.38/5` judge score, `1.66` perplexity).
-2. **KL-regularized GRPO (`$0` API cost):** Instead of relying only on teacher imitation, I added a reinforcement-learning pass (`chess-coach-grpo`) scored by a deterministic `python-chess` verifier (`chess_reward.py`) that penalizes illegal moves, wrong piece names, and false attack/defense claims. That pushed errors down to **`16.0%`** (`8/50`, `4.36/5` judge score, `1.67` perplexity) on a 50-position validation slice.
-
-*(Methodological note: `n = 50` is still a small validation sample, so I treat this as an encouraging preliminary drop rather than a final benchmark; full tables, failed runs like DPO, and caveats are documented in [`EXPERIMENTS.md`](https://github.com/Ori226/chess-coach-distill/blob/master/EXPERIMENTS.md).)*
+* Best factual error rate so far: **`16.0%` (`8/50`)** with **`GRPO v8`** (down from **`51.0%`**), with **`4.36 / 5.0`** coaching quality and **`1.67`** perplexity.
 
 It's already genuinely fun to use — **and `16.0%` factual errors is still higher than I'd like** for a coach you want to trust without double-checking. In a future post, I may explore ways to push that error rate down further (such as tighter board-tool constraints, larger held-out benchmarks, or packaging the model for iPhone 17) — or take this same tool-grounded approach somewhere new. And perhaps that's the most exciting part: once you realize you can build a personal AI around something as simple as your chess games, you start wondering what else you could create.
 
