@@ -105,13 +105,12 @@ The design looked like this:
 ```mermaid
 flowchart LR
     PGN["Past PGN Games"] --> SF["Stockfish 19 (Calculator)"]
-    PGN --> PC["python-chess (Rules & Board Eyes)"]
-    SF --> Puzzles["1,000 Opening Blunder Puzzles"]
-    PC --> Tools["Deterministic Board Tools"]
-    SF --> Tools
+    PGN --> PC["python-chess (Board Facts)"]
+    SF --> Puzzles["1,000 Blunder Puzzles"]
+    SF --> Coach["Local 2B AI Coach (Tools + QLoRA)"]
+    PC --> Coach
     Puzzles --> UI["Offline Trainer UI"]
-    Tools --> LLM["Local 2B AI Coacher (QLoRA)"]
-    LLM --> UI
+    Coach --> UI
 ```
 
 ---
