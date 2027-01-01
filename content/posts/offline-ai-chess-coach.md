@@ -58,7 +58,7 @@ Along with the PGN files, we have two remarkable free, open-source (GPLv3) tools
 
 ### The Missing Piece: Turning Cryptic Output into a Conversation
 
-Here is the catch: **Stockfish doesn't talk.** If you make a terrible move, Stockfish spits out something cryptic like:
+Here is the catch: **Stockfish doesn't talk.** If you make a terrible move—what chess players call a **blunder** (a major mistake like giving away a piece for free or walking into checkmate)—Stockfish spits out something cryptic like:
 
 ```text
 info depth 14 score cp -9990 pv g5g2
@@ -88,9 +88,7 @@ I chose **`Qwen/Qwen3.5-2B`** (~2.2B parameters). Quantized to 4-bit, its weight
 
 ### Picking One Concrete Task First: Blunders
 
-"Be a chess coach" is way too vague. So I narrowed the first version down to one specific, high-value job: **analyzing my blunders**.
-
-In chess, a **blunder** is a serious mistake that throws away a huge chunk of your advantage (typically 2–3+ pawns, or walking into forced checkmate). Playing 5-minute blitz guarantees plenty of them.
+"Be a chess coach" is way too vague. So I narrowed the first version down to one specific, high-value job: **analyzing my blunders**—those big mistakes (typically losing 2–3+ pawns or walking into checkmate) that 5-minute blitz games produce in bulk.
 
 The design looked like this:
 1. Scan my past PGN games with **Stockfish** and extract **hundreds of opening blunders** into an interactive puzzle trainer.
