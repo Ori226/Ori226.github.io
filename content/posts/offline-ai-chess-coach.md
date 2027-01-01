@@ -80,7 +80,7 @@ Crucially, I do **not** expect this conversational assistant to be a chess maste
 Before writing a single training script, here is what I had on my desk:
 * **GPU:** My trusty **RTX 3060 (12 GB VRAM)**
 * **Target phone:** **iPhone 17**
-* **Budget:** Pocket money — roughly **$20** in API credits
+* **Budget:** Pocket money — **$3.62** total spent on API credits
 
 If this were a formal research paper, I might have started with a massive 70B model and slowly compressed it. Since this is a practical side project, I went the other way: **start with a small model that might eventually run directly on an iPhone 17**, and learn by iterating.
 
