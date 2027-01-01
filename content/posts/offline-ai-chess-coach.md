@@ -88,7 +88,14 @@ I chose **`Qwen/Qwen3.5-2B`** (~2.2B parameters). Quantized to 4-bit, its weight
 
 ### Picking One Concrete Task First: Blunders
 
-"Be a chess coach" is way too vague. So I narrowed the first version down to one specific, high-value job: **analyzing my blunders**—those big mistakes (typically losing 2–3+ pawns or walking into checkmate) that 5-minute blitz games produce in bulk.
+"Be a chess coach" is way too vague. So I narrowed the first version down to one specific, high-value job: **analyzing my blunders**.
+
+In chess analysis, engines typically classify suboptimal moves into three severity tiers based on how much advantage (measured in pawns) you lose:
+* **Inaccuracy (~0.5–1.0 pawns lost):** A slightly imprecise move that nudges the evaluation, usually not fatal.
+* **Mistake (~1.0–2.0 pawns lost):** A clear error that noticeably weakens your position or misses a better tactic.
+* **Blunder (2.0+ pawns lost, or walking into checkmate):** A major, often game-deciding error—like leaving a piece undefended or missing a forced mate.
+
+Playing 5-minute blitz produces blunders in bulk, so starting there gives us the biggest payoff right away.
 
 The design looked like this:
 1. Scan my past PGN games with **Stockfish** and extract **hundreds of opening blunders** into an interactive puzzle trainer.
