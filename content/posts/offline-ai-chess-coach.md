@@ -3,6 +3,7 @@ title: "I Lost a Chess Game. So I Built My Own AI Coach."
 subtitle: "Combining Free Chess Software and Your Game History into an Offline AI Coach You Can Talk To"
 description: "Turn your old chess games into your own personal, locally running AI coach! This post shows how to pair free chess tools like python-chess and Stockfish with a compact language model that turns cryptic engine moves into plain-English advice. You'll see how careful training makes a small AI genuinely useful with its tools—and how to run the conversational trainer on your own computer."
 date: 2026-12-29
+draft: true
 tags: [ai, chess, local-ai, qlora, tools, python]
 ---
 
