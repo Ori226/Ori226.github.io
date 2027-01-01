@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Tags on Ori Tal</title>
+    <link>https://orital.dev/tags/</link>
+    <description>Recent content in Tags on Ori Tal</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://orital.dev/tags/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ai</title>
+      <link>https://orital.dev/tags/ai/</link>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://orital.dev/tags/ai/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Chess</title>
+      <link>https://orital.dev/tags/chess/</link>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://orital.dev/tags/chess/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Local-Ai</title>
+      <link>https://orital.dev/tags/local-ai/</link>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://orital.dev/tags/local-ai/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Python</title>
+      <link>https://orital.dev/tags/python/</link>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://orital.dev/tags/python/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Qlora</title>
+      <link>https://orital.dev/tags/qlora/</link>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://orital.dev/tags/qlora/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tools</title>
+      <link>https://orital.dev/tags/tools/</link>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://orital.dev/tags/tools/</guid>
+      <description></description>
+    </item>
+  </channel>
+</rss>
