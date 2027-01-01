@@ -3,7 +3,6 @@ title: "I Lost a Chess Game. So I Built My Own AI Coach."
 subtitle: "Combining Free Chess Software and Your Game History into an Offline AI Coach You Can Talk To"
 description: "Turn your old chess games into your own personal, locally running AI coach! This post shows how to pair free chess tools like python-chess and Stockfish with a compact language model that turns cryptic engine moves into plain-English advice. You'll see how careful training makes a small AI genuinely useful with its tools—and how to run the conversational trainer on your own computer."
 date: 2026-12-29
-draft: true
 tags: [ai, chess, local-ai, qlora, tools, python]
 ---
 
@@ -100,7 +99,7 @@ Playing 5-minute blitz produces blunders in bulk, so starting there gives us the
 
 The design looked like this:
 1. Scan my past PGN games with **Stockfish** and extract **hundreds of opening blunders** into an interactive puzzle trainer.
-2. Use **`python-chess`** to validate moves and inspect the board deterministically.
+2. Use **`python-chess`** to check every move and board square using exact chess rules (zero guesswork).
 3. Let the **small 2B language model** focus purely on explaining the mistake and answering follow-up questions in plain English.
 
 ```mermaid
@@ -120,9 +119,9 @@ flowchart LR
 
 After a few rounds of UI polish (making sure the board works nicely on both desktop and phone), I had the interactive blunder trainer shown at the top of this post.
 
-Now came the interesting part: **the conversational AI Coacher**.
+Now came the interesting part: **the conversational AI Coach**.
 
-To keep the small 2B model grounded in reality, we built a prompt that feeds it Stockfish's evaluation plus live deterministic facts from `board_tools.py` (`python-chess` + Stockfish) — which piece is on each square, whether a move is legal, what it attacks or defends after moving, and the immediate refutation:
+To keep the small 2B model grounded in reality, we built a prompt that feeds it Stockfish's evaluation plus live, rule-checked facts from `board_tools.py` (`python-chess` + Stockfish) — which piece is on each square, whether a move is legal, what it attacks or defends after moving, and the immediate refutation:
 
 ![Prompt sent to the local 2B Chess Coach with deterministic board tool output](/images/prompt-example.png)
 
@@ -137,16 +136,18 @@ Time to iterate — and first, we needed a way to measure progress.
 To train a small model cheaply, the standard recipe is **knowledge distillation**: have a strong "teacher" model generate clean explanations, and fine-tune the small "student" model to mimic them. (Since closed models like Gemini don't allow distilling their outputs into another model, I used **DeepSeek**, whose licensing/terms permit it.)
 
 Instead of retraining all 2.2 billion parameters, I used **LoRA** + **QLoRA**:
-* **Why LoRA?** Rather than updating 100% of the weights, LoRA freezes 99% of the model and trains tiny adapter layers (<1% of parameters, ~84 MB on disk). Training is much faster, you avoid **catastrophic forgetting** (the model keeps its general English skills), and you don't overfit on a ~500-example dataset.
-* **Why QLoRA?** QLoRA compresses the frozen base model down to **4-bit** in GPU memory while training the adapters in 16-bit (`bf16`). That cuts VRAM usage by ~3–4× so `Qwen3.5-2B` trains comfortably on a single **12 GB RTX 3060**.
+* **Why LoRA?** Rather than updating 100% of the weights, LoRA freezes 99% of the model and trains tiny add-on layers (<1% of parameters, ~84 MB on disk). Training is much faster, the model keeps its normal English skills, and it doesn't just memorize the ~500 practice examples word-for-word.
+* **Why QLoRA?** QLoRA shrinks the frozen base model down to **4-bit** in GPU memory while training the add-on layers in 16-bit (`bf16`). That cuts memory usage by ~3–4× so `Qwen3.5-2B` fits comfortably on a single **12 GB RTX 3060**.
 
 ### The Perplexity Trap
 
-At first, I tracked the simplest metric in language modeling: **perplexity** (which measures how surprised the model is when predicting the next token of the teacher's answer).
+At first, I tracked the simplest score in language modeling: **perplexity** (basically, how well the model guesses the exact next word the teacher would write—like a fill-in-the-blank test).
+
+{{< perplexity_trap >}}
 
 After fine-tuning, perplexity dropped nicely from **`5.52` down to `2.31`**. Look at that number — problem solved, right?
 
-**Not even close.** When I actually read the answers, the model was still making **factual chess errors 51.0% of the time** — claiming a bishop captured a knight when it took a pawn, confusing White and Black, or inventing threats that didn't exist.
+**Not even close.** When I actually read the answers, **more than half of them (`51.0%`) got the real chess board wrong**—what we call a **factual chess error** (for example, saying a bishop captured a knight when it actually took a pawn, mixing up White and Black, or inventing threats that weren't even on the board).
 
 *Haven't your teacher taught you anything?!*
 
@@ -164,28 +165,13 @@ To stop fooling ourselves with perplexity, I built a proper evaluation script (`
 
 ## The Iteration Scoreboard
 
-![Factual Chess Error Rate Across Iterations](/images/iterations-chart.png)
+{{< scoreboard >}}
 
-Once we could actually measure factual errors, the path forward became crystal clear:
+Three big lessons stood out:
 
-| Iteration | What Changed | Mean Perplexity | Judge Score (1–5) | Factual Error Rate |
-| :--- | :--- | :---: | :---: | :---: |
-| **Baseline SFT (`Qwen3.5-2B`)** | Trained on Stockfish summaries (no live board tools) | `2.31` | `3.59` | `51.0%` (`25/49`) |
-| **Bolting Tools On at Inference** | Injected `board_tools.py` only at test time (no retraining) | `2.36` | `3.43` | `46.9%` (`23/49`) |
-| **Tool-Trained (`v1`)** | Trained `Qwen3.5-2B` **directly with `board_tools.py` in the prompt** | `2.30` | `3.80` | `30.6%` (`15/49`) |
-| **Richer Tools (`v2`)** | Expanded dataset + multi-move breakdown (`max_len=896`) | `1.86` | `3.98` | `46.0%` (`23/50`) |
-| **Cleaned SFT (`v4`, Set A)** | Cleaner tool-grounded training set (`526` examples) | `1.76` | `4.24` | `28.0%` (`14/50`) |
-| **GRPO (`v3`, Set A)** | Added `$0`-cost deterministic `python-chess` RL (`chess_reward.py`) | `1.88` | `4.28` | **`18.0%` (`9/50`)** |
-| **Larger Dataset SFT (`v6`, Set B)** | Combined personal + `1,059` public Lichess games (`2,375` examples) | **`1.66`** | **`4.38`** | `20.0%` (`10/50`) |
-| **KL-Regularized GRPO (`v8`, Set B)** | Refined `v6` with KL-anchored GRPO (`beta=0.08`, `100` steps) | `1.67` | `4.36` | **`16.0%` (`8/50`)** |
-
-![Paired SFT to GRPO Factual Error Rates](/images/grpo-results.png)
-
-Three big lessons jumped straight out of this progression:
-
-1. **You can't just bolt tools onto a small model at inference time.** When we pasted `board_tools.py` output into the prompt without training on it, errors barely budged (`51.0%` → `46.9%`). Only when we **trained the 2B model directly with the tool output** did it learn to read and trust the facts — cutting factual errors from **`51.0%` down to `30.6%`**.
-2. **Scaling clean data (`v6`) + verifiable RL (`GRPO`) beats SFT alone.** Adding `1,059` diverse public Lichess games dropped SFT errors to **`20.0%`**, and adding `$0`-API-cost **GRPO** (scoring generated explanations deterministically with `python-chess` for illegal moves, wrong piece names, and false attack/defense claims) pushed errors down to **`16.0%` (`8/50`)** while keeping coaching quality at **`4.36 / 5`**.
-3. **Methodological honesty matters:** Validation Set A (`n=50`) and Set B (`n=50`) use different positions, and `n=50` is still a small sample (not statistically significant at `p < 0.05` on its own). We also hit dead ends along the way—like a 126-pair DPO run that collapsed to `98%` factual errors. All raw evaluation files and failed runs are documented in [`EXPERIMENTS.md`](https://github.com/Ori226/chess-coach-distill/blob/master/EXPERIMENTS.md).
+1. **Pasting facts isn't enough—you have to train with them.** Simply adding `board_tools.py` to the prompt barely helped (`46.9%` errors); training on those notes cut errors to **`30.6%`**.
+2. **Practice with automatic grading beats copying alone.** Scaling up clean games (`20.0%`) and letting `python-chess` auto-grade the model's explanations (`GRPO`) pushed errors down to **`16.0%`**.
+3. **Keep the scorecard honest.** Each test slice has `50` positions, and we hit dead ends too (like a DPO run with `98%` errors)—full logs live in [`EXPERIMENTS.md`](https://github.com/Ori226/chess-coach-distill/blob/master/EXPERIMENTS.md).
 
 ---
 
@@ -235,7 +221,7 @@ chess-coach-serve
 Then open `http://127.0.0.1:8765/` in your browser (or pass `--host 0.0.0.0` to open the printed LAN URL from your phone on a trusted Wi-Fi network). This gives you the full interactive Stockfish blunder trainer (with optional Ollama or cloud API chat in Settings). *(Platform-specific download helpers are also documented in the repository's README.)*
 
 ### 4. (Optional) Train & Enable the Local 2B AI Coach
-No pre-trained adapter is bundled in the repository, so to enable the built-in offline 2B coach (`Local Offline AI Coacher`), generate a dataset and train your own adapter:
+No pre-trained adapter is bundled in the repository, so to enable the built-in offline 2B coach (`Local Offline AI Coach`), generate a dataset and train your own adapter:
 
 ```bash
 # Generate a tool-grounded training set with DeepSeek via OpenRouter
@@ -259,7 +245,8 @@ Once training finishes, restart `chess-coach-serve` in the same directory and it
 Right now, the project runs end-to-end on my machine and over my local network on my phone:
 * **Thousands of** PGN games downloaded → **hundreds of** opening blunder puzzles extracted with Stockfish 19 (plus `1,059` public Lichess training examples).
 * **An offline local server** (`serve_trainer.py`) running `Qwen3.5-2B` + our fine-tuned LoRA adapter + `board_tools.py` directly on GPU, with one-tap coaching questions in the browser.
-* Best factual error rate so far: **`16.0%` (`8/50`)** with **`GRPO v8`** (down from **`51.0%`**), with **`4.36 / 5.0`** coaching quality and **`1.67`** perplexity.
+* **Even inside the browser itself:** In the latest version, you can even run a small AI model directly inside your web browser (on your CPU, with no GPU server needed). It takes around two minutes to answer—so it's more of a cool *"just to prove it works"* sneak peek than an everyday coach—but it shows that running everything locally on almost any device is already possible.
+* Best factual error rate so far: **`16.0%` (`8/50`)** with **`GRPO v8`** (down from **`51.0%`**), with **`4.36 / 5.0`** coaching quality.
 
 It's already genuinely fun to use — **and `16.0%` factual errors is still higher than I'd like** for a coach you want to trust without double-checking. In a future post, I may explore ways to push that error rate down further (such as tighter board-tool constraints, larger held-out benchmarks, or packaging the model for iPhone 17) — or take this same tool-grounded approach somewhere new. And perhaps that's the most exciting part: once you realize you can build a personal AI around something as simple as your chess games, you start wondering what else you could create.
 

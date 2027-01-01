@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 505" width="100%" role="img" aria-labelledby="chart-title chart-desc">
+  <title id="chart-title">Factual Chess Error Rate Across Iterations (Lower is Better)</title>
+  <desc id="chart-desc">Comparison of five training stages from Baseline SFT (51.0% errors) to Larger Data SFT v6 plus KL-GRPO v8 (16.0% errors).</desc>
+  <style>
+    .bg { fill: #0d1117; }
+    .card { fill: #141a22; stroke: #2b3441; stroke-width: 1.2; }
+    .title { font: 700 21px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #f8fafc; }
+    .subtitle { font: 400 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #94a3b8; }
+    .row-label { font: 700 14px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #f1f5f9; }
+    .meta { font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #94a3b8; }
+    .track { fill: #222a35; }
+    .bar-text-dark { font: 700 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #0f172a; }
+    .bar-text-light { font: 700 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #f8fafc; }
+    .divider { stroke: #2b3441; stroke-width: 1; }
+    .takeaway-lead { font: 700 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #34c759; }
+    .takeaway { font: 400 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #cbd5e1; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="820" height="505" rx="16" />
+  <rect class="card" x="14" y="14" width="792" height="477" rx="12" />
+
+  <text class="title" x="40" y="50">Factual Chess Error Rate Across Iterations (Lower is Better)</text>
+  <text class="subtitle" x="40" y="72">Evaluated on unseen blunder positions with LLM-as-a-Judge + Stockfish ground truth</text>
+
+  <!-- Row 1: 51.0% -->
+  <text class="row-label" x="40" y="108">1. Baseline SFT (Qwen3.5-2B, no live tools)</text>
+  <text class="meta" x="780" y="108" text-anchor="end">PPL: 2.31  |  Judge: 3.59 / 5</text>
+  <rect class="track" x="40" y="117" width="740" height="27" rx="8" />
+  <rect x="40" y="117" width="377" height="27" rx="8" fill="#f25454" />
+  <text class="bar-text-light" x="54" y="135">51.0% errors (25/49)</text>
+
+  <!-- Row 2: 46.9% -->
+  <text class="row-label" x="40" y="172">2. Inference-Only Tools (pasted without retraining)</text>
+  <text class="meta" x="780" y="172" text-anchor="end">PPL: 2.36  |  Judge: 3.43 / 5</text>
+  <rect class="track" x="40" y="181" width="740" height="27" rx="8" />
+  <rect x="40" y="181" width="347" height="27" rx="8" fill="#eab340" />
+  <text class="bar-text-dark" x="54" y="199">46.9% errors (23/49)</text>
+
+  <!-- Row 3: 30.6% -->
+  <text class="row-label" x="40" y="236">3. Tool-Trained SFT v1 (trained with board_tools)</text>
+  <text class="meta" x="780" y="236" text-anchor="end">PPL: 2.30  |  Judge: 3.80 / 5</text>
+  <rect class="track" x="40" y="245" width="740" height="27" rx="8" />
+  <rect x="40" y="245" width="226" height="27" rx="8" fill="#38b889" />
+  <text class="bar-text-dark" x="54" y="263">30.6% errors (15/49)</text>
+
+  <!-- Row 4: 18.0% -->
+  <text class="row-label" x="40" y="300">4. Tool-Trained SFT v4 + GRPO v3 (Set A, n=50)</text>
+  <text class="meta" x="780" y="300" text-anchor="end">PPL: 1.88  |  Judge: 4.28 / 5</text>
+  <rect class="track" x="40" y="309" width="740" height="27" rx="8" />
+  <rect x="40" y="309" width="133" height="27" rx="8" fill="#389bf2" />
+  <text class="bar-text-light" x="185" y="327">18.0% errors (9/50)</text>
+
+  <!-- Row 5: 16.0% -->
+  <text class="row-label" x="40" y="364">5. Larger Data SFT v6 + KL-GRPO v8 (Set B, n=50)</text>
+  <text class="meta" x="780" y="364" text-anchor="end">PPL: 1.67  |  Judge: 4.36 / 5</text>
+  <rect class="track" x="40" y="373" width="740" height="27" rx="8" />
+  <rect x="40" y="373" width="118" height="27" rx="8" fill="#34c759" />
+  <text class="bar-text-light" x="170" y="391">16.0% errors (8/50)</text>
+
+  <line class="divider" x1="40" y1="424" x2="780" y2="424" />
+  <text class="takeaway" x="40" y="449"><tspan class="takeaway-lead">Key takeaway:</tspan> Training directly with board_tools cut errors from 51.0% → 30.6%; adding public</text>
+  <text class="takeaway" x="40" y="469">Lichess data + $0-cost deterministic GRPO further reduced errors to 16.0% (preliminary, n=50 per slice).</text>
+</svg>

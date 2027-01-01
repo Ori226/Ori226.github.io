@@ -1,0 +1,60 @@
+<div style="background:#141a22;border:1px solid #2b3441;border-radius:14px;padding:24px;color:#f8fafc;margin:1.5rem 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
+  <div style="font-size:1.25rem;font-weight:700;margin-bottom:4px;">Factual Chess Error Rate Across Iterations (Lower is Better)</div>
+  <div style="font-size:0.85rem;color:#94a3b8;margin-bottom:20px;">Evaluated on unseen blunder positions using Stockfish ground truth + an AI judge</div>
+
+  <div style="margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <span style="font-size:0.9rem;font-weight:700;color:#f1f5f9;">1. Baseline SFT (no live board tools)</span>
+      <span style="font-size:0.8rem;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Coach: 3.59 / 5</span>
+    </div>
+    <div style="background:#222a35;border-radius:8px;height:28px;overflow:hidden;">
+      <div style="width:51%;height:100%;background:#f25454;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:0.82rem;font-weight:700;color:#fff;white-space:nowrap;">51.0% errors (25/49)</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <span style="font-size:0.9rem;font-weight:700;color:#f1f5f9;">2. Pasting Tools Without Training</span>
+      <span style="font-size:0.8rem;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Coach: 3.43 / 5</span>
+    </div>
+    <div style="background:#222a35;border-radius:8px;height:28px;overflow:hidden;">
+      <div style="width:46.9%;height:100%;background:#eab340;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:0.82rem;font-weight:700;color:#0f172a;white-space:nowrap;">46.9% errors (23/49)</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <span style="font-size:0.9rem;font-weight:700;color:#f1f5f9;">3. Tool-Trained SFT v1 (trained with board_tools)</span>
+      <span style="font-size:0.8rem;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Coach: 3.80 / 5</span>
+    </div>
+    <div style="background:#222a35;border-radius:8px;height:28px;overflow:hidden;">
+      <div style="width:30.6%;height:100%;background:#38b889;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:0.82rem;font-weight:700;color:#0f172a;white-space:nowrap;">30.6% errors (15/49)</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <span style="font-size:0.9rem;font-weight:700;color:#f1f5f9;">4. Tool-Trained v4 + GRPO v3 (Set A, n=50)</span>
+      <span style="font-size:0.8rem;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Coach: 4.28 / 5</span>
+    </div>
+    <div style="background:#222a35;border-radius:8px;height:28px;display:flex;align-items:center;gap:10px;overflow:hidden;">
+      <div style="width:18%;height:100%;background:#389bf2;border-radius:8px;flex-shrink:0;"></div>
+      <span style="font-size:0.82rem;font-weight:700;color:#f8fafc;white-space:nowrap;">18.0% errors (9/50)</span>
+    </div>
+  </div>
+
+  <div style="margin-bottom:18px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <span style="font-size:0.9rem;font-weight:700;color:#f1f5f9;">5. Larger Data v6 + KL-GRPO v8 (Set B, n=50)</span>
+      <span style="font-size:0.8rem;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Coach: 4.36 / 5</span>
+    </div>
+    <div style="background:#222a35;border-radius:8px;height:28px;display:flex;align-items:center;gap:10px;overflow:hidden;">
+      <div style="width:16%;height:100%;background:#34c759;border-radius:8px;flex-shrink:0;"></div>
+      <span style="font-size:0.82rem;font-weight:700;color:#f8fafc;white-space:nowrap;">16.0% errors (8/50)</span>
+    </div>
+  </div>
+
+  <div style="border-top:1px solid #2b3441;padding-top:14px;font-size:0.85rem;line-height:1.5;color:#cbd5e1;">
+    <strong style="color:#34c759;">Key takeaway:</strong> Teaching the model to read live board notes cut errors from 51.0% to 30.6%. Adding public Lichess games and automatic chess-rule grading (GRPO) brought errors down to 16.0% (preliminary, n=50 per slice).
+  </div>
+</div>
