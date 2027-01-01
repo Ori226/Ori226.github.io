@@ -69,7 +69,7 @@ Whereas what you actually *want* to read is:
 
 > *"Your move `Nxf7` was a blunder because it leaves Black's queen on `g5` free to capture your pawn on `g2` with checkmate (`Qxg2#`). Stockfish's best move, `g3`, attacks the queen on `g5` and keeps your king safe."*
 
-I don't want to decode engine lines manually every time. I want the experience of being wealthy enough to hire a smart personal assistant who reads all of Stockfish's numbers and `python-chess` facts for me, and explains them in plain, natural language — **without recurring cloud AI service fees during everyday use**, and **customized to my exact needs**.
+I like to imagine it as simply hiring a personal assistant I can talk to—someone who reads what Stockfish and `python-chess` are saying and explains it to me in plain, natural language, customized to my needs and without recurring cloud AI fees.
 
 Crucially, I do **not** expect this conversational assistant to be a chess master on its own. I just need it to translate verified tool outputs into clear human coaching.
 
