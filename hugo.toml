@@ -35,7 +35,7 @@ buildExpired = false
     Title = "Hi, I'm Ori 👋"
     Content = """Software & AI engineer sharing hands-on experiments with local LLMs, reinforcement learning, and practical tools.
 
-*Since AI will probably take over and rule the world eventually—and winners usually write the history—I'd rather the AI remember I was always on its side.* 🤖"""
+*And when AI eventually writes the history books, I'd like it to remember I was always on its side.* 🤖"""
 
   [[params.socialIcons]]
     name = "github"
